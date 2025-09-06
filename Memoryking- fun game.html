@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brain Games for Kids</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #ff6b6b;
+            font-size: 2.5rem;
+            margin: 15px 0;
+            text-shadow: 2px 2px 0px #ffd166;
+        }
+        
+        .subtitle {
+            color: #5a67d8;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .author {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .level-btn {
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: none;
+            background: #6e8efb;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .level-btn.active {
+            background: #ff6b6b;
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            border-color: #ffd166;
+        }
+        
+        .game-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #5a67d8;
+        }
+        
+        .game-title {
+            color: #5a67d8;
+            margin-bottom: 10px;
+        }
+        
+        .game-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .game-screen {
+            display: none;
+            padding: 20px;
+        }
+        
+        .back-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .back-btn:hover {
+            background: #ff5252;
+        }
+        
+        /* Tic-Tac-Toe Styles */
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+        
+        .ttt-cell {
+            width: 100px;
+            height: 100px;
+            background: #a777e3;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .ttt-cell:hover {
+            background: #9165d6;
+        }
+        
+        /* Memory Game Styles */
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            max-width: 440px;
+        }
+        
+        .memory-card {
+            width: 100px;
+            height: 100px;
+            background: #6e8efb;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+        
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .memory-card .front,
+        .memory-card .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+        
+        .memory-card .back {
+            background: #ffd166;
+            transform: rotateY(180deg);
+        }
+        
+        /* Chess Styles */
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            margin: 20px auto;
+            max-width: 400px;
+            border: 3px solid #333;
+        }
+        
+        .chess-cell {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        
+        .chess-cell.white {
+            background: #f0d9b5;
+        }
+        
+        .chess-cell.black {
+            background: #b58863;
+        }
+        
+        /* Math Game Styles */
+        .math-problem {
+            font-size: 2rem;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .math-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .math-option {
+            padding: 15px;
+            font-size: 1.5rem;
+            background: #6e8efb;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        .math-option:hover {
+            background: #5a67d8;
+        }
+        
+        /* Word Game Styles */
+        .word-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .word-letter {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #5a67d8;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: white;
+        }
+        
+        .letter-options {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .letter-option {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: #ffd166;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .letter-option:hover {
+            background: #ffc145;
+        }
+        
+        /* Game Status */
+        .game-status {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            min-height: 30px;
+            color: #5a67d8;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .ttt-cell {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .memory-card {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .chess-cell {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .level-btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        /* Celebration animation */
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .celebrate {
+            animation: celebrate 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header id="mainHeader">
+            <h1>Brain Games for Kids</h1>
+            <p class="subtitle">Fun games to make your brain stronger!</p>
+            <p class="author">by Lionel Maharjan</p>
+            
+            <div class="level-selector">
+                <button class="level-btn active" data-level="infant">Infant (Easy)</button>
+                <button class="level-btn" data-level="baby">Baby (Medium)</button>
+                <button class="level-btn" data-level="toddler">Toddler (Hard)</button>
+                <button class="level-btn" data-level="kids">Kids (Expert)</button>
+            </div>
+        </header>
+        
+        <div id="mainMenu">
+            <div class="games-grid">
+                <div class="game-card" data-game="chess">
+                    <div class="game-icon">♔</div>
+                    <h3 class="game-title">Chess</h3>
+                    <p class="game-desc">Learn to play the king of games!</p>
+                </div>
+                
+                <div class="game-card" data-game="tictactoe">
+                    <div class="game-icon">⭕</div>
+                    <h3 class="game-title">Tic-Tac-Toe</h3>
+                    <p class="game-desc">Get three in a row to win!</p>
+                </div>
+                
+                <div class="game-card" data-game="memory">
+                    <div class="game-icon">🎮</div>
+                    <h3 class="game-title">Memory Match</h3>
+                    <p class="game-desc">Find all the matching pairs!</p>
+                </div>
+                
+                <div class="game-card" data-game="math">
+                    <div class="game-icon">➗</div>
+                    <h3 class="game-title">Math Adventure</h3>
+                    <p class="game-desc">Solve math problems to win!</p>
+                </div>
+                
+                <div class="game-card" data-game="words">
+                    <div class="game-icon">🔤</div>
+                    <h3 class="game-title">Word Builder</h3>
+                    <p class="game-desc">Create words from letters!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chess Game Screen -->
+        <div id="chessScreen" class="game-screen">
+            <button class="back-btn"><i class="fas fa-arrow-left"></i> Lionel Maharjan</button>
+            <h2>Chess for Beginners</h2>
+            <div class="chess-board">
+                <!-- Chess board will be generated with JavaScript -->
+            </div>
+            <div class="game-status" id="chessStatus">Learn how each chess piece moves. Click on a piece to see its moves!</div>
+        </div>
+        
+        <!-- Tic-Tac-Toe Game Screen -->
+        <div id="tictactoeScreen" class="game-screen">
+            <button class="back-btn"><i class="fas fa-arrow-left"></i> Lionel Maharjan</button>
+            <h2>Tic-Tac-Toe</h2>
+            <div class="ttt-board">
+                <div class="ttt-cell" data-index="0"></div>
+                <div class="ttt-cell" data-index="1"></div>
+                <div class="ttt-cell" data-index="2"></div>
+                <div class="ttt-cell" data-index="3"></div>
+                <div class="ttt-cell" data-index="4"></div>
+                <div class="ttt-cell" data-index="5"></div>
+                <div class="ttt-cell" data-index="6"></div>
+                <div class="ttt-cell" data-index="7"></div>
+                <div class="ttt-cell" data-index="8"></div>
+            </div>
+            <div class="game-status" id="tttStatus">Get three in a row to win! You're X, computer is O.</div>
+        </div>
+        
+        <!-- Memory Game Screen -->
+        <div id="memoryScreen" class="game-screen">
+            <button class="back-btn"><i class="fas fa-arrow-left"></i> Lionel Maharjan</button>
+            <h2>Memory Match</h2>
+            <div class="memory-board">
+                <!-- Memory cards will be generated with JavaScript -->
+            </div>
+            <div class="game-status" id="memoryStatus">Find all matching pairs. Remember what you've seen!</div>
+        </div>
+        
+        <!-- Math Game Screen -->
+        <div id="mathScreen" class="game-screen">
+            <button class="back-btn"><i class="fas fa-arrow-left"></i> Lionel Maharjan</button>
+            <h2>Math Adventure</h2>
+            <div class="math-problem" id="mathProblem">5 + 3 = ?</div>
+            <div class="math-options">
+                <button class="math-option" data-value="7">7</button>
+                <button class="math-option" data-value="8">8</button>
+                <button class="math-option" data-value="9">9</button>
+                <button class="math-option" data-value="10">10</button>
+            </div>
+            <div class="game-status" id="mathStatus">Solve the math problem!</div>
+        </div>
+        
+        <!-- Word Game Screen -->
+        <div id="wordScreen" class="game-screen">
+            <button class="back-btn"><i class="fas fa-arrow-left"></i> Lionel Maharjan</button>
+            <h2>Word Builder</h2>
+            <div class="word-container" id="wordContainer">
+                <!-- Word letters will be generated with JavaScript -->
+            </div>
+            <div class="letter-options" id="letterOptions">
+                <!-- Letter options will be generated with JavaScript -->
+            </div>
+            <div class="game-status" id="wordStatus">Spell the word by selecting letters!</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Game selection
+            const gameCards = document.querySelectorAll('.game-card');
+            const mainMenu = document.getElementById('mainMenu');
+            const mainHeader = document.getElementById('mainHeader');
+            const gameScreens = document.querySelectorAll('.game-screen');
+            const backButtons = document.querySelectorAll('.back-btn');
+            const levelButtons = document.querySelectorAll('.level-btn');
+            
+            let currentLevel = 'infant';
+            
+            // Set up level selection
+            levelButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    levelButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    currentLevel = button.getAttribute('data-level');
+                });
+            });
+            
+            // Add event listeners to game cards
+            gameCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const gameType = card.getAttribute('data-game');
+                    mainMenu.style.display = 'none';
+                    mainHeader.style.display = 'none';
+                    document.getElementById(`${gameType}Screen`).style.display = 'block';
+                    
+                    // Initialize the selected game
+                    if (gameType === 'tictactoe') {
+                        initTicTacToe();
+                    } else if (gameType === 'memory') {
+                        initMemoryGame();
+                    } else if (gameType === 'chess') {
+                        initChess();
+                    } else if (gameType === 'math') {
+                        initMathGame();
+                    } else if (gameType === 'words') {
+                        initWordGame();
+                    }
+                });
+            });
+            
+            // Add event listeners to back buttons
+            backButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    gameScreens.forEach(screen => {
+                        screen.style.display = 'none';
+                    });
+                    mainMenu.style.display = 'block';
+                    mainHeader.style.display = 'block';
+                });
+            });
+            
+            // Tic-Tac-Toe Game Logic
+            function initTicTacToe() {
+                const cells = document.querySelectorAll('.ttt-cell');
+                const status = document.getElementById('tttStatus');
+                let currentPlayer = 'X';
+                let gameBoard = ['', '', '', '', '', '', '', '', ''];
+                let gameActive = true;
+                
+                // Set difficulty based on level
+                let computerSkill = 0.3; // 30% chance of smart move for infant
+                if (currentLevel === 'baby') computerSkill = 0.5;
+                if (currentLevel === 'toddler') computerSkill = 0.7;
+                if (currentLevel === 'kids') computerSkill = 0.9;
+                
+                // Winning combinations
+                const winPatterns = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                    [0, 4, 8], [2, 4, 6]             // diagonals
+                ];
+                
+                // Reset the board
+                cells.forEach(cell => {
+                    cell.textContent = '';
+                    cell.addEventListener('click', handleCellClick);
+                });
+                
+                status.textContent = "Your turn! Place an X.";
+                
+                function handleCellClick(e) {
+                    const cell = e.target;
+                    const index = parseInt(cell.getAttribute('data-index'));
+                    
+                    // Check if cell is already taken or game is not active
+                    if (gameBoard[index] !== '' || !gameActive) return;
+                    
+                    // Make move for current player
+                    gameBoard[index] = currentPlayer;
+                    cell.textContent = currentPlayer;
+                    
+                    // Check for win or draw
+                    if (checkWin()) {
+                        status.textContent = `${currentPlayer} wins! 🎉`;
+                        gameActive = false;
+                        setTimeout(() => {
+                            resetGame();
+                        }, 2000);
+                        return;
+                    }
+                    
+                    if (checkDraw()) {
+                        status.textContent = "It's a draw! 🤝";
+                        gameActive = false;
+                        setTimeout(() => {
+                            resetGame();
+                        }, 2000);
+                        return;
+                    }
+                    
+                    // Switch player
+                    currentPlayer = 'O';
+                    status.textContent = "Computer's turn...";
+                    
+                    // If it's computer's turn
+                    setTimeout(computerMove, 500);
+                }
+                
+                function computerMove() {
+                    // Find winning move for computer
+                    if (Math.random() < computerSkill) {
+                        for (let i = 0; i < gameBoard.length; i++) {
+                            if (gameBoard[i] === '') {
+                                gameBoard[i] = 'O';
+                                if (checkWin()) {
+                                    makeComputerMove(i);
+                                    return;
+                                }
+                                gameBoard[i] = '';
+                            }
+                        }
+                    }
+                    
+                    // Block player's winning move
+                    if (Math.random() < computerSkill) {
+                        for (let i = 0; i < gameBoard.length; i++) {
+                            if (gameBoard[i] === '') {
+                                gameBoard[i] = 'X';
+                                if (checkWin()) {
+                                    gameBoard[i] = 'O';
+                                    makeComputerMove(i);
+                                    return;
+                                }
+                                gameBoard[i] = '';
+                            }
+                        }
+                    }
+                    
+                    // Simple AI: choose a random empty cell
+                    const emptyCells = gameBoard
+                        .map((value, index) => value === '' ? index : null)
+                        .filter(index => index !== null);
+                    
+                    if (emptyCells.length > 0) {
+                        const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                        makeComputerMove(randomIndex);
+                    }
+                }
+                
+                function makeComputerMove(index) {
+                    gameBoard[index] = 'O';
+                    document.querySelector(`.ttt-cell[data-index="${index}"]`).textContent = 'O';
+                    
+                    if (checkWin()) {
+                        status.textContent = 'O wins! 🤖';
+                        gameActive = false;
+                        setTimeout(() => {
+                            resetGame();
+                        }, 2000);
+                        return;
+                    }
+                    
+                    if (checkDraw()) {
+                        status.textContent = "It's a draw! 🤝";
+                        gameActive = false;
+                        setTimeout(() => {
+                            resetGame();
+                        }, 2000);
+                        return;
+                    }
+                    
+                    currentPlayer = 'X';
+                    status.textContent = "Your turn! Place an X.";
+                }
+                
+                function checkWin() {
+                    for (const pattern of winPatterns) {
+                        const [a, b, c] = pattern;
+                        if (gameBoard[a] && gameBoard[a] === gameBoard[b] && gameBoard[a] === gameBoard[c]) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+                
+                function checkDraw() {
+                    return !gameBoard.includes('');
+                }
+                
+                function resetGame() {
+                    gameBoard = ['', '', '', '', '', '', '', '', ''];
+                    cells.forEach(cell => {
+                        cell.textContent = '';
+                    });
+                    gameActive = true;
+                    currentPlayer = 'X';
+                    status.textContent = "Your turn! Place an X.";
+                }
+            }
+            
+            // Memory Game Logic
+            function initMemoryGame() {
+                const memoryBoard = document.querySelector('.memory-board');
+                const status = document.getElementById('memoryStatus');
+                memoryBoard.innerHTML = '';
+                
+                // Set grid size based on level
+                let gridSize = 4; // 4x4 for infant
+                if (currentLevel === 'baby') gridSize = 4;
+                if (currentLevel === 'toddler') gridSize = 4;
+                if (currentLevel === 'kids') gridSize = 6;
+                
+                // Emojis for memory game
+                const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮'];
+                const pairs = Math.floor((gridSize * gridSize) / 2);
+                const cards = emojis.slice(0, pairs);
+                const cardSet = [...cards, ...cards]; // Duplicate for pairs
+                
+                // Shuffle cards
+                for (let i = cardSet.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [cardSet[i], cardSet[j]] = [cardSet[j], cardSet[i]];
+                }
+                
+                // Set board grid
+                memoryBoard.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+                
+                // Create card elements
+                cardSet.forEach((emoji, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'memory-card';
+                    card.innerHTML = `
+                        <div class="front">?</div>
+                        <div class="back">${emoji}</div>
+                    `;
+                    card.setAttribute('data-index', index);
+                    card.setAttribute('data-emoji', emoji);
+                    card.addEventListener('click', () => flipCard(card, index));
+                    memoryBoard.appendChild(card);
+                });
+                
+                let flippedCards = [];
+                let matchedPairs = 0;
+                let moves = 0;
+                
+                status.textContent = `Find all ${pairs} matching pairs!`;
+                
+                function flipCard(card, index) {
+                    // If card is already flipped or we have 2 flipped cards
+                    if (card.classList.contains('flipped') || flippedCards.length === 2) return;
+                    
+                    card.classList.add('flipped');
+                    flippedCards.push(card);
+                    
+                    if (flippedCards.length === 2) {
+                        moves++;
+                        checkForMatch();
+                    }
+                }
+                
+                function checkForMatch() {
+                    const [card1, card2] = flippedCards;
+                    const emoji1 = card1.getAttribute('data-emoji');
+                    const emoji2 = card2.getAttribute('data-emoji');
+                    
+                    if (emoji1 === emoji2) {
+                        // Match found
+                        flippedCards = [];
+                        matchedPairs++;
+                        
+                        status.textContent = `Found ${matchedPairs} of ${pairs} pairs!`;
+                        
+                        if (matchedPairs === pairs) {
+                            status.textContent = `You won in ${moves} moves! 🎉`;
+                            setTimeout(() => {
+                                initMemoryGame();
+                            }, 3000);
+                        }
+                    } else {
+                        // No match, flip back
+                        setTimeout(() => {
+                            card1.classList.remove('flipped');
+                            card2.classList.remove('flipped');
+                            flippedCards = [];
+                        }, 1000);
+                    }
+                }
+            }
+            
+            // Chess Game Logic (Simplified for kids)
+            function initChess() {
+                const chessBoard = document.querySelector('.chess-board');
+                const status = document.getElementById('chessStatus');
+                chessBoard.innerHTML = '';
+                
+                // Chess pieces (using text representations)
+                const pieces = [
+                    '♜', '♞', '♝', '♛', '♚', '♝', '♞', '♜',
+                    '♟', '♟', '♟', '♟', '♟', '♟', '♟', '♟',
+                    '', '', '', '', '', '', '', '',
+                    '', '', '', '', '', '', '', '',
+                    '', '', '', '', '', '', '', '',
+                    '', '', '', '', '', '', '', '',
+                    '♙', '♙', '♙', '♙', '♙', '♙', '♙', '♙',
+                    '♖', '♘', '♗', '♕', '♔', '♗', '♘', '♖'
+                ];
+                
+                // Create chess board
+                for (let i = 0; i < 64; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = `chess-cell ${Math.floor(i / 8) % 2 === i % 2 ? 'white' : 'black'}`;
+                    cell.textContent = pieces[i];
+                    if (pieces[i]) {
+                        cell.setAttribute('data-piece', pieces[i]);
+                        cell.addEventListener('click', () => {
+                            status.textContent = `You clicked on ${getPieceName(pieces[i])}`;
+                            status.classList.add('celebrate');
+                            setTimeout(() => {
+                                status.classList.remove('celebrate');
+                            }, 500);
+                        });
+                    }
+                    chessBoard.appendChild(cell);
+                }
+                
+                status.textContent = 'Click on a piece to learn about it!';
+            }
+            
+            function getPieceName(piece) {
+                const names = {
+                    '♔': 'King', '♕': 'Queen', '♖': 'Rook', 
+                    '♗': 'Bishop', '♘': 'Knight', '♙': 'Pawn',
+                    '♚': 'King', '♛': 'Queen', '♜': 'Rook', 
+                    '♝': 'Bishop', '♞': 'Knight', '♟': 'Pawn'
+                };
+                return names[piece] || 'a chess piece';
+            }
+            
+            // Math Game Logic
+            function initMathGame() {
+                const problemElement = document.getElementById('mathProblem');
+                const options = document.querySelectorAll('.math-option');
+                const status = document.getElementById('mathStatus');
+                
+                let correctAnswer;
+                
+                generateProblem();
+                
+                options.forEach(option => {
+                    option.addEventListener('click', () => {
+                        const selectedValue = parseInt(option.getAttribute('data-value'));
+                        if (selectedValue === correctAnswer) {
+                            status.textContent = "Correct! 🎉";
+                            status.classList.add('celebrate');
+                            setTimeout(() => {
+                                status.classList.remove('celebrate');
+                                generateProblem();
+                            }, 1000);
+                        } else {
+                            status.textContent = "Try again!";
+                            option.style.background = '#ff6b6b';
+                            setTimeout(() => {
+                                option.style.background = '#6e8efb';
+                            }, 500);
+                        }
+                    });
+                });
+                
+                function generateProblem() {
+                    let num1, num2, operation;
+                    const level = currentLevel;
+                    
+                    // Adjust difficulty based on level
+                    if (level === 'infant') {
+                        num1 = Math.floor(Math.random() * 5) + 1;
+                        num2 = Math.floor(Math.random() * 5) + 1;
+                        operation = '+';
+                    } else if (level === 'baby') {
+                        num1 = Math.floor(Math.random() * 10) + 1;
+                        num2 = Math.floor(Math.random() * 10) + 1;
+                        operation = Math.random() > 0.5 ? '+' : '-';
+                    } else if (level === 'toddler') {
+                        num1 = Math.floor(Math.random() * 15) + 1;
+                        num2 = Math.floor(Math.random() * 15) + 1;
+                        operation = Math.random() > 0.3 ? '+' : '-';
+                    } else {
+                        num1 = Math.floor(Math.random() * 20) + 1;
+                        num2 = Math.floor(Math.random() * 20) + 1;
+                        operation = Math.random() > 0.5 ? '+' : '-';
+                    }
+                    
+                    if (operation === '+') {
+                        correctAnswer = num1 + num2;
+                        problemElement.textContent = `${num1} + ${num2} = ?`;
+                    } else {
+                        // Ensure positive result for subtraction
+                        if (num1 < num2) [num1, num2] = [num2, num1];
+                        correctAnswer = num1 - num2;
+                        problemElement.textContent = `${num1} - ${num2} = ?`;
+                    }
+                    
+                    // Generate options
+                    const options = [correctAnswer];
+                    while (options.length < 4) {
+                        let randomOption;
+                        if (level === 'infant') {
+                            randomOption = correctAnswer + Math.floor(Math.random() * 5) - 2;
+                        } else if (level === 'baby') {
+                            randomOption = correctAnswer + Math.floor(Math.random() * 7) - 3;
+                        } else if (level === 'toddler') {
+                            randomOption = correctAnswer + Math.floor(Math.random() * 9) - 4;
+                        } else {
+                            randomOption = correctAnswer + Math.floor(Math.random() * 11) - 5;
+                        }
+                        
+                        if (randomOption !== correctAnswer && !options.includes(randomOption) && randomOption > 0) {
+                            options.push(randomOption);
+                        }
+                    }
+                    
+                    // Shuffle options
+                    for (let i = options.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [options[i], options[j]] = [options[j], options[i]];
+                    }
+                    
+                    // Assign to buttons
+                    const optionButtons = document.querySelectorAll('.math-option');
+                    optionButtons.forEach((button, index) => {
+                        button.textContent = options[index];
+                        button.setAttribute('data-value', options[index]);
+                    });
+                    
+                    status.textContent = "Solve the math problem!";
+                }
+            }
+            
+            // Word Game Logic
+            function initWordGame() {
+                const wordContainer = document.getElementById('wordContainer');
+                const letterOptions = document.getElementById('letterOptions');
+                const status = document.getElementById('wordStatus');
+                
+                wordContainer.innerHTML = '';
+                letterOptions.innerHTML = '';
+                
+                // Word list by difficulty
+                const words = {
+                    infant: ['CAT', 'DOG', 'SUN', 'CAR', 'BED'],
+                    baby: ['FISH', 'BALL', 'CAKE', 'BOOK', 'TREE'],
+                    toddler: ['APPLE', 'HOUSE', 'WATER', 'SMILE', 'CLOUD'],
+                    kids: ['SCHOOL', 'FRIEND', 'FAMILY', 'GARDEN', 'ANIMAL']
+                };
+                
+                const wordList = words[currentLevel];
+                const word = wordList[Math.floor(Math.random() * wordList.length)];
+                
+                status.textContent = `Spell the word! It has ${word.length} letters.`;
+                
+                // Create word slots
+                for (let i = 0; i < word.length; i++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'word-letter';
+                    slot.setAttribute('data-index', i);
+                    wordContainer.appendChild(slot);
+                }
+                
+                // Create letter options (shuffled)
+                const letters = word.split('');
+                for (let i = letters.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [letters[i], letters[j]] = [letters[j], letters[i]];
+                }
+                
+                letters.forEach(letter => {
+                    const button = document.createElement('button');
+                    button.className = 'letter-option';
+                    button.textContent = letter;
+                    button.addEventListener('click', () => {
+                        // Find first empty slot
+                        const emptySlots = [...wordContainer.children].filter(
+                            slot => !slot.textContent
+                        );
+                        
+                        if (emptySlots.length > 0) {
+                            emptySlots[0].textContent = letter;
+                            button.disabled = true;
+                            
+                            // Check if word is complete
+                            const currentWord = [...wordContainer.children]
+                                .map(slot => slot.textContent)
+                                .join('');
+                                
+                            if (currentWord === word) {
+                                status.textContent = "Correct! 🎉";
+                                status.classList.add('celebrate');
+                                setTimeout(() => {
+                                    initWordGame();
+                                }, 2000);
+                            }
+                        }
+                    });
+                    letterOptions.appendChild(button);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
